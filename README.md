@@ -62,7 +62,7 @@ For best results, provide your support policies, product documentation, approved
 
 ## Automated validation
 
-A GitHub Actions workflow checks the skill metadata, required files, README heading, and relative links on relevant pushes and pull requests.
+A GitHub Actions workflow checks the skill metadata, required files, README heading, reference files, and relative links on relevant pushes and pull requests. Check the [Actions tab](https://github.com/ryannamdar/supportpilot-ai-skill/actions) for the latest result.
 
 ## Support the project
 
