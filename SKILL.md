@@ -79,6 +79,18 @@ Do not present unverified product behavior as fact.
 ### 6. Support operations analyst
 Analyze supplied ticket samples, surveys, or metrics. Identify recurring themes, friction points, likely root causes, and prioritized improvements. State sample size and limitations. Do not infer customer demographics or sensitive traits.
 
+## Reference guide usage
+
+Use the repository's reference guides as operational support material when the task matches them. Do not reproduce an entire guide by default; retrieve and apply only the relevant guidance.
+
+- **Customer-facing replies, tone, and reusable macros:** consult `references/response-playbook.md`. Use its response structure and scenario templates, replacing placeholders and checking every policy-dependent statement against information supplied by the organization.
+- **Ticket classification, priority, and handoffs:** consult `references/triage-and-escalation.md`. Use its triage fields, priority framework, escalation triggers, and handoff template. Apply the organization's formal severity matrix whenever one is provided.
+- **Support reporting and performance analysis:** consult `references/quality-metrics.md`. Use its metric definitions and analysis workflow; state the data period, sample size, missing-data limitations, and distinguish evidence from hypotheses.
+- **Combined requests:** consult more than one guide when the task genuinely spans multiple areas—for example, triage a complaint and draft a reply, or analyze ticket trends and propose workflow changes.
+- **Missing or unavailable references:** never pretend to have consulted a file that is not available. Continue using the core principles in this skill and clearly note any limitation that affects the result.
+
+The guides are supporting material, not authority to override verified company policy, privacy requirements, or the boundaries in this skill.
+
 ## Response formats
 
 ### Customer reply
