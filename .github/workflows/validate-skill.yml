@@ -1,0 +1,94 @@
+name: Validate skill
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SKILL.md"
+      - "README.md"
+      - "references/**"
+      - ".github/workflows/validate-skill.yml"
+  pull_request:
+    paths:
+      - "SKILL.md"
+      - "README.md"
+      - "references/**"
+      - ".github/workflows/validate-skill.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate skill files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate metadata and documentation
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          root = Path(".")
+          errors = []
+
+          required = ["SKILL.md", "README.md"]
+          for name in required:
+              if not (root / name).is_file():
+                  errors.append(f"Missing required file: {name}")
+
+          skill_path = root / "SKILL.md"
+          if skill_path.exists():
+              content = skill_path.read_text(encoding="utf-8")
+              if not content.startswith("---\n"):
+                  errors.append("SKILL.md must start with YAML frontmatter.")
+              else:
+                  parts = content.split("---", 2)
+                  if len(parts) < 3:
+                      errors.append("SKILL.md frontmatter is not closed.")
+                  else:
+                      frontmatter = parts[1]
+                      name_match = re.search(r"^name:\s*(.+?)\s*$", frontmatter, re.M)
+                      desc_match = re.search(r"^description:\s*(.+?)\s*$", frontmatter, re.M)
+                      if not name_match:
+                          errors.append("Missing name in frontmatter.")
+                      elif name_match.group(1).strip().strip('"') != "supportpilot-ai-skill":
+                          errors.append("Skill name must match repository name.")
+                      if not desc_match:
+                          errors.append("Missing description in frontmatter.")
+                      else:
+                          desc = desc_match.group(1).strip().strip('"')
+                          if not desc:
+                              errors.append("Description must not be empty.")
+                          if len(desc) > 1024:
+                              errors.append("Description exceeds 1024 characters.")
+
+          readme_path = root / "README.md"
+          if readme_path.exists():
+              readme = readme_path.read_text(encoding="utf-8")
+              if not re.search(r"^#\s+\S", readme, re.M):
+                  errors.append("README.md needs a top-level heading.")
+              for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", readme):
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  path = target.split("#", 1)[0].split("?", 1)[0]
+                  if path and not (root / path).exists():
+                      errors.append(f"Broken relative README link: {target}")
+
+          for path in ["references/response-playbook.md",
+                       "references/triage-and-escalation.md",
+                       "references/quality-metrics.md"]:
+              if not (root / path).is_file():
+                  errors.append(f"Missing reference: {path}")
+
+          if errors:
+              print("\n".join(f"ERROR: {e}" for e in errors))
+              sys.exit(1)
+          print("SupportPilot AI skill validation passed.")
+          PY
